@@ -30,20 +30,18 @@ public class CycleBorrowController {
         Optional<Cycle> cycle = cycleRepository.findByCycleId(request.getCycleId());
 
         if (cycle.isPresent() && cycle.get().getStatus().equals("Available")) {
-            request.setBorrowerEmail(request.getBorrowerEmail()); // ✅ Store the user's email
+            request.setBorrowerEmail(request.getBorrowerEmail());
             request.setRequestTime(new Date());
             request.setStatus("Pending");
 
             CycleBorrow savedRequest = cycleBorrowRepository.save(request);
 
-            // ✅ Mark cycle as "Pending" to avoid multiple borrow requests
             cycle.get().setStatus("Pending");
             cycleRepository.save(cycle.get());
 
             // ✅ Send WebSocket notification to Admin
             messagingTemplate.convertAndSend("/topic/admin/notifications", cycleBorrowRepository.findAll());
 
-            // ✅ Return borrow request ID
             Map<String, Object> response = new HashMap<>();
             response.put("message", "Borrow request sent to admin.");
             response.put("borrowRequestId", savedRequest.getId());

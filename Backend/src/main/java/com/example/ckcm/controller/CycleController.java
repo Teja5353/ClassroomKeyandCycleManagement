@@ -34,15 +34,12 @@ public class CycleController {
     private QrCodeGenerator qrCodeGenerator;
     @Autowired
     private CycleRepository cycleRepository;
-
-    // ✅ Register cycle and return QR code URL
     @PostMapping("/register")
     public ResponseEntity<?> saveCycle(@RequestBody Map<String, String> cycleData) throws IOException, WriterException {
         Cycle cycle = cycleService.registerCycle(cycleData.get("cycleId"), cycleData.get("location"), cycleData.get("gearType"));
         return ResponseEntity.ok(Map.of("qrCodeUrl", "http://localhost:8082/cycles/download?filename=" + cycle.getQrCode()));
     }
 
-    // ✅ Serve QR code for download
     @GetMapping("/download")
     public ResponseEntity<Resource> downloadQrCode(@RequestParam String filename) {
         try {

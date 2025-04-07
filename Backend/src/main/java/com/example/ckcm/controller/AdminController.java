@@ -124,19 +124,12 @@ public class AdminController {
         borrowRequest.setRequestTime(new Date());
         borrowRequest.setBorrowerEmail(borrowRequest.getBorrowerEmail());
         cycleBorrowRepository.save(borrowRequest);
-
-        // ✅ Notify Admin via WebSockets
         messagingTemplate.convertAndSend("/topic/admin/notifications",
                 "New borrow request from " + borrowRequest.getBorrowerEmail());
 
         return ResponseEntity.ok(Map.of("message", "Borrow request submitted successfully."));
     }
 
-    // ==========================
-    // ✅ REQUEST RETURN (SIMILAR TO BORROWING)
-    // ==========================
-
-    // ✅ User Requests to Return Cycle
     @PostMapping("/request-return")
     public ResponseEntity<?> requestCycleReturn(@RequestBody CycleBorrow returnRequest) {
         Optional<CycleBorrow> borrowRequestOpt = cycleBorrowRepository
@@ -150,8 +143,6 @@ public class AdminController {
 
             borrowRequest.setStatus("Return Requested");
             cycleBorrowRepository.save(borrowRequest);
-
-            // ✅ Notify Admin via WebSockets
             messagingTemplate.convertAndSend("/topic/admin/notifications",
                     "Return request submitted for cycle: " + returnRequest.getCycleId());
 
@@ -161,7 +152,6 @@ public class AdminController {
         return ResponseEntity.badRequest().body(Map.of("message", "No active borrow request found for this cycle."));
     }
 
-    // ✅ Approve or Deny Return Request (Admin)
     @PostMapping("/approve-return/{id}")
     public ResponseEntity<?> approveCycleReturn(@PathVariable Long id) {
         Optional<CycleBorrow> borrowRequestOpt = cycleBorrowRepository.findById(id);
@@ -174,11 +164,11 @@ public class AdminController {
             if (cycleOpt.isPresent()) {
                 Cycle cycle = cycleOpt.get();
                 cycle.setBorrowedBy(null);
+                cycle.setBorrowedAt(null);
                 cycle.setStatus("Available");
                 cycleRepository.save(cycle);
             }
 
-            // ✅ Notify User via WebSockets
             messagingTemplate.convertAndSend("/topic/user/" + borrowRequest.getBorrowerEmail(),
                     Map.of("message", "Your return request has been approved.", "status", "Returned"));
 
@@ -320,7 +310,6 @@ public class AdminController {
             borrowRequest.setStatus("Return Requested");
             keyBorrowRepository.save(borrowRequest);
 
-            // ✅ Notify Admin via WebSockets
             messagingTemplate.convertAndSend("/topic/admin/notifications",
                     "Return request submitted for key: " + returnRequest.getKeyId());
 

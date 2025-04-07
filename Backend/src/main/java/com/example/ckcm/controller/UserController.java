@@ -31,7 +31,6 @@ public class UserController {
             response.put("error", "Missing or invalid Authorization header");
             return ResponseEntity.status(401).body(response);
         }else{
-            // ✅ Extract JWT token from header
             String token = authHeader.substring(7);
             String email = jwtService.extractUsername(token);
             if(!userRepository.findByEmail(email).get().getRole().name().equals("ADMIN")) {
@@ -40,7 +39,7 @@ public class UserController {
                 rollNo = "";
             }
             System.out.println(email);
-            // ✅ Fetch user from database
+
             return userService.getUserdetails(token)
                     .map(user -> {
                         Map<String, Object> userInfo = new HashMap<>();
