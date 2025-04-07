@@ -1,5 +1,4 @@
-// src/test/java/com/example/ckcm/services/ResourceServiceTest.java
-package com.example.ckcm.services;
+package com.example.ckcm.service;
 
 import com.example.ckcm.entities.Cycle;
 import com.example.ckcm.entities.Key;
@@ -8,6 +7,7 @@ import com.example.ckcm.entities.User;
 import com.example.ckcm.repositories.CycleRepository;
 import com.example.ckcm.repositories.KeyRepository;
 import com.example.ckcm.repositories.UserRepository;
+import com.example.ckcm.services.ResourceService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -52,10 +52,10 @@ class ResourceServiceTest {
         when(userRepository.findByEmail(email)).thenReturn(Optional.of(user));
         when(cycleRepository.findByStatus("Available")).thenReturn(availableCycles);
 
-        // Act
+        
         List<?> result = resourceService.getAvailableResources(email);
 
-        // Assert
+        
         assertEquals(availableCycles, result);
         verify(userRepository, times(1)).findByEmail(email);
         verify(cycleRepository, times(1)).findByStatus("Available");
@@ -63,7 +63,7 @@ class ResourceServiceTest {
 
     @Test
     void getAvailableResources_AdminRole() {
-        // Arrange
+       
         String email = "admin@example.com";
         User user = new User();
         user.setEmail(email);
@@ -76,10 +76,9 @@ class ResourceServiceTest {
         when(keyRepository.findByStatus("Available")).thenReturn(availableKeys);
         when(cycleRepository.findByStatus("Available")).thenReturn(availableCycles);
 
-        // Act
+       
         List<?> result = resourceService.getAvailableResources(email);
 
-        // Assert
         assertEquals(List.of(availableKeys, availableCycles), result);
         verify(userRepository, times(1)).findByEmail(email);
         verify(keyRepository, times(1)).findByStatus("Available");
@@ -88,15 +87,13 @@ class ResourceServiceTest {
 
     @Test
     void getAvailableResources_UserNotFound() {
-        // Arrange
+        
         String email = "unknown@example.com";
 
         when(userRepository.findByEmail(email)).thenReturn(Optional.empty());
 
-        // Act
         List<?> result = resourceService.getAvailableResources(email);
 
-        // Assert
         assertEquals(List.of(), result);
         verify(userRepository, times(1)).findByEmail(email);
         verifyNoMoreInteractions(cycleRepository, keyRepository);

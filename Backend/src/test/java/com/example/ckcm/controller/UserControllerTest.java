@@ -87,7 +87,6 @@ class UserControllerTest {
     }
     @Test
     void updateUserRole_Success() throws Exception {
-        // Arrange
         Long userId = 1L;
         User user = new User();
         user.setId(userId);
@@ -111,14 +110,11 @@ class UserControllerTest {
 
     @Test
     void updateUserRole_UserNotFound() throws Exception {
-        // Arrange
         Long userId = 1L;
         Map<String, String> request = new HashMap<>();
         request.put("role", "ADMIN");
 
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
-
-        // Act & Assert
         mockMvc.perform(put("/user/update-role/{userId}", userId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"role\":\"ADMIN\"}"))

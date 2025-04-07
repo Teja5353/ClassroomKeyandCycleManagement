@@ -46,7 +46,7 @@ class CycleBorrowControllerTest {
 
     @Test
     void requestBorrow_Success() throws Exception {
-        // Arrange
+
         CycleBorrow request = new CycleBorrow();
         request.setCycleId("cycle123");
         request.setBorrowerEmail("test@example.com");
@@ -58,7 +58,6 @@ class CycleBorrowControllerTest {
         when(cycleRepository.findByCycleId("cycle123")).thenReturn(Optional.of(cycle));
         when(cycleBorrowRepository.save(any(CycleBorrow.class))).thenReturn(request);
 
-        // Act & Assert
         mockMvc.perform(post("/cycles/borrow")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"cycleId\":\"cycle123\", \"borrowerEmail\":\"test@example.com\"}"))
@@ -73,7 +72,6 @@ class CycleBorrowControllerTest {
 
     @Test
     void requestBorrow_CycleNotAvailable() throws Exception {
-        // Arrange
         CycleBorrow request = new CycleBorrow();
         request.setCycleId("cycle123");
         request.setBorrowerEmail("test@example.com");
@@ -97,13 +95,10 @@ class CycleBorrowControllerTest {
 
     @Test
     void getBorrowRequests_Success() throws Exception {
-        // Arrange
         String email = "test@example.com";
         List<CycleBorrow> borrowRequests = List.of(new CycleBorrow(), new CycleBorrow());
 
         when(cycleBorrowRepository.findByBorrowerEmail(email)).thenReturn(borrowRequests);
-
-        // Act & Assert
         mockMvc.perform(get("/cycles/requests/{email}", email))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(borrowRequests.size()));

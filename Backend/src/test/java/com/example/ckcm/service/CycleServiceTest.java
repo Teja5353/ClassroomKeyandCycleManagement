@@ -59,10 +59,9 @@ class CycleServiceTest {
 
         when(cycleRepository.save(any(Cycle.class))).thenReturn(cycle);
 
-        // Act
+
         Cycle result = cycleService.registerCycle(cycleNumber, location, gearOrNonGear);
 
-        // Assert
         assertEquals(cycleNumber, result.getCycleId());
         assertEquals(location, result.getLocation());
         assertEquals(gearOrNonGear, result.getGearType());
@@ -81,7 +80,6 @@ class CycleServiceTest {
 
         when(cycleRepository.existsByCycleId(cycleNumber)).thenReturn(true);
 
-        // Act & Assert
         assertThrows(IllegalArgumentException.class, (Executable) () -> {
             cycleService.registerCycle(cycleNumber, location, gearOrNonGear);
         });

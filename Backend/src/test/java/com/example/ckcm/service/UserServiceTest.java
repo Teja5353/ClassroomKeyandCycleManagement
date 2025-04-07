@@ -1,8 +1,8 @@
-// src/test/java/com/example/ckcm/services/UserServiceTest.java
-package com.example.ckcm.services;
-
+package com.example.ckcm.service;
 import com.example.ckcm.entities.User;
 import com.example.ckcm.repositories.UserRepository;
+import com.example.ckcm.services.JwtService;
+import com.example.ckcm.services.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -46,7 +46,7 @@ class UserServiceTest {
         // Act
         Optional<User> result = userService.getUserdetails(token);
 
-        // Assert
+        
         assertTrue(result.isPresent());
         assertEquals(email, result.get().getEmail());
         verify(jwtService, times(1)).extractUsername(token);
@@ -60,10 +60,10 @@ class UserServiceTest {
 
         when(userRepository.findAll()).thenReturn(users);
 
-        // Act
+        
         List<User> result = userService.findAll();
 
-        // Assert
+        
         assertEquals(users, result);
         verify(userRepository, times(1)).findAll();
     }

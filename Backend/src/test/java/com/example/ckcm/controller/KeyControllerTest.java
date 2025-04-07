@@ -66,13 +66,10 @@ class KeyControllerTest {
 
     @Test
     void registerKey_KeyAlreadyExists() throws Exception {
-        // Arrange
         String keyId = "123";
         String location = "location1";
 
         when(keyService.registerKey(keyId, location)).thenThrow(new RuntimeException("Key already exists"));
-
-        // Act & Assert
         mockMvc.perform(post("/keys/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"keyId\":\"123\", \"location\":\"location1\"}"))
@@ -95,13 +92,11 @@ class KeyControllerTest {
 
     @Test
     void fetchKeyRequests_Success() throws Exception {
-        // Arrange
         String email = "test@example.com";
         List<KeyBorrow> keyBorrows = List.of(new KeyBorrow(), new KeyBorrow());
 
         when(keyBorrowRepository.findByBorrowerEmail(email)).thenReturn(keyBorrows);
 
-        // Act & Assert
         mockMvc.perform(get("/keys/requests/{email}", email))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(keyBorrows.size()));
@@ -109,7 +104,6 @@ class KeyControllerTest {
 
     @Test
     void deleteKey_Success() throws Exception {
-        // Arrange
         String keyId = "key123";
         String location = "location1";
         Key key = new Key();
@@ -128,13 +122,10 @@ class KeyControllerTest {
 
     @Test
     void getKeys_Success() throws Exception {
-        // Arrange
         String email = "test@example.com";
         List<Key> keys = List.of(new Key(), new Key());
 
         when(keyRepository.findByBorrowedBy(email)).thenReturn(keys);
-
-        // Act & Assert
         mockMvc.perform(get("/keys/get-keys/{email}", email))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(keys.size()));

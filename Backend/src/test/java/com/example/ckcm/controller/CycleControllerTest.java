@@ -72,12 +72,11 @@ class CycleControllerTest {
 
     @Test
     void getAllCycles_Success() throws Exception {
-        // Arrange
+
         List<Cycle> cycles = List.of(new Cycle(), new Cycle());
 
         when(cycleService.getAll()).thenReturn(cycles);
 
-        // Act & Assert
         mockMvc.perform(get("/cycles/all"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(cycles.size()));
@@ -87,13 +86,12 @@ class CycleControllerTest {
 
     @Test
     void getCycleById_Success() throws Exception {
-        // Arrange
+
         Cycle cycle = new Cycle();
         cycle.setCycleId("cycle123");
 
         when(cycleService.getCycleByCycleId("cycle123")).thenReturn(Optional.of(cycle));
 
-        // Act & Assert
         mockMvc.perform(get("/cycles/{id}", "cycle123"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.cycleId").value("cycle123"));
@@ -103,10 +101,8 @@ class CycleControllerTest {
 
     @Test
     void getCycleById_NotFound() throws Exception {
-        // Arrange
         when(cycleService.getCycleByCycleId("cycle123")).thenReturn(Optional.empty());
 
-        // Act & Assert
         mockMvc.perform(get("/cycles/{id}", "cycle123"))
                 .andExpect(status().isNotFound());
 
@@ -125,12 +121,10 @@ class CycleControllerTest {
 
     @Test
     void getCycles_Success() throws Exception {
-        // Arrange
         List<Cycle> cycles = List.of(new Cycle(), new Cycle());
 
         when(cycleRepository.findByBorrowedBy("test@example.com")).thenReturn(cycles);
 
-        // Act & Assert
         mockMvc.perform(get("/cycles/get-cycles/{email}", "test@example.com"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(cycles.size()));

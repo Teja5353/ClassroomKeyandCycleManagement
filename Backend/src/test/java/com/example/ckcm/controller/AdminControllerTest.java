@@ -1,4 +1,4 @@
-// src/test/java/com/example/ckcm/controller/AdminControllerTest.java
+
 package com.example.ckcm.controller;
 
 import com.example.ckcm.auth.AuthenticationResponse;
@@ -90,8 +90,6 @@ class AdminControllerTest {
 
         when(cycleBorrowRepository.findById(id)).thenReturn(Optional.of(borrowRequest));
         when(cycleRepository.findByCycleId("cycle123")).thenReturn(Optional.of(cycle));
-
-        // Act & Assert
         mockMvc.perform(post("/admin/approve/{id}", id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("Borrow request approved."));
@@ -102,7 +100,6 @@ class AdminControllerTest {
 
     @Test
     void denyBorrow_Success() throws Exception {
-        // Arrange
         Long id = 1L;
         CycleBorrow borrowRequest = new CycleBorrow();
         borrowRequest.setId(id);
@@ -117,7 +114,6 @@ class AdminControllerTest {
         when(cycleBorrowRepository.findById(id)).thenReturn(Optional.of(borrowRequest));
         when(cycleRepository.findByCycleId("cycle123")).thenReturn(Optional.of(cycle));
 
-        // Act & Assert
         mockMvc.perform(post("/admin/deny/{id}", id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("Borrow request denied."));
@@ -140,7 +136,6 @@ class AdminControllerTest {
         when(cycleRepository.findByCycleId("cycle123")).thenReturn(Optional.of(cycle));
         when(cycleBorrowRepository.save(any(CycleBorrow.class))).thenReturn(borrowRequest);
 
-        // Act & Assert
         mockMvc.perform(post("/admin/request-borrow")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"cycleId\":\"cycle123\", \"borrowerEmail\":\"test@example.com\"}"))
@@ -152,7 +147,6 @@ class AdminControllerTest {
 
     @Test
     void requestCycleReturn_Success() throws Exception {
-        // Arrange
         CycleBorrow returnRequest = new CycleBorrow();
         returnRequest.setCycleId("cycle123");
         returnRequest.setBorrowerEmail("test@example.com");
@@ -164,8 +158,6 @@ class AdminControllerTest {
 
         when(cycleBorrowRepository.findByCycleIdAndBorrowerEmailAndStatus("cycle123", "test@example.com", "Approved"))
                 .thenReturn(Optional.of(borrowRequest));
-
-        // Act & Assert
         mockMvc.perform(post("/admin/request-return")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"cycleId\":\"cycle123\", \"borrowerEmail\":\"test@example.com\"}"))
@@ -177,7 +169,6 @@ class AdminControllerTest {
 
     @Test
     void approveCycleReturn_Success() throws Exception {
-        // Arrange
         Long id = 1L;
         CycleBorrow borrowRequest = new CycleBorrow();
         borrowRequest.setId(id);
@@ -203,7 +194,6 @@ class AdminControllerTest {
 
     @Test
     void denyCycleReturn_Success() throws Exception {
-        // Arrange
         Long id = 1L;
         CycleBorrow borrowRequest = new CycleBorrow();
         borrowRequest.setId(id);
@@ -223,7 +213,6 @@ class AdminControllerTest {
 
     @Test
     void createKeyBorrowRequest_Success() throws Exception {
-        // Arrange
         KeyBorrow request = new KeyBorrow();
         request.setKeyId("key123");
         request.setBorrowerEmail("test@example.com");
@@ -238,8 +227,6 @@ class AdminControllerTest {
         when(keyBorrowService.isKeyAvailable("key123", request.getStartTime(), request.getEndTime())).thenReturn(true);
         when(keyRepository.findByKeyIdAndLocation("key123", "location1")).thenReturn(Optional.of(key));
         when(keyBorrowRepository.save(any(KeyBorrow.class))).thenReturn(request);
-
-        // Act & Assert
         mockMvc.perform(post("/admin/request-key-borrow")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"keyId\":\"key123\", \"borrowerEmail\":\"test@example.com\", \"startTime\":\"09:00:00\", \"endTime\":\"10:00:00\", \"location\":\"location1\"}"))
@@ -251,7 +238,6 @@ class AdminControllerTest {
 
     @Test
     void approveKeyRequest_Success() throws Exception {
-        // Arrange
         Long id = 1L;
         KeyBorrow borrowRequest = new KeyBorrow();
         borrowRequest.setId(id);
@@ -268,7 +254,6 @@ class AdminControllerTest {
         when(keyBorrowRepository.findById(id)).thenReturn(Optional.of(borrowRequest));
         when(keyRepository.findByKeyIdAndLocation("key123", "location1")).thenReturn(Optional.of(key));
 
-        // Act & Assert
         mockMvc.perform(post("/admin/approve-key/{id}", id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("Borrow Request Has been Approved Successfully"));
@@ -279,7 +264,6 @@ class AdminControllerTest {
 
     @Test
     void denyKeyRequest_Success() throws Exception {
-        // Arrange
         Long id = 1L;
         KeyBorrow borrowRequest = new KeyBorrow();
         borrowRequest.setId(id);
@@ -404,7 +388,6 @@ class AdminControllerTest {
 
         when(keyBorrowRepository.findByBorrowerEmailAndStatus(email, "Approved")).thenReturn(keyBorrows);
 
-        // Act & Assert
         mockMvc.perform(get("/admin/borrowed-keys/{email}", email))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(keyBorrows.size()));
